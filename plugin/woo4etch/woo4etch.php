@@ -30,6 +30,8 @@ require_once __DIR__ . '/includes/class-woo4etch-layouts.php';
 require_once __DIR__ . '/includes/class-woo4etch-components.php';
 require_once __DIR__ . '/includes/class-woo4etch-health.php';
 require_once __DIR__ . '/includes/class-woo4etch-updater.php';
+require_once __DIR__ . '/includes/class-woo4etch-migration.php';
+require_once __DIR__ . '/includes/class-woo4etch-sunset.php';
 require_once __DIR__ . '/includes/customizations.php';
 
 // Update-safe alternative to includes/customizations.php: a file OUTSIDE the
@@ -269,6 +271,10 @@ final class Woo4Etch {
         add_filter('etch/dynamic_data/post', [__CLASS__, 'expose_product_data'], 10, 2);
 
         self::register_frontend_features();
+
+        // Woo4Etch is retired in favour of Etch's own WooCommerce integration
+        // (Etch 1.9.0): one notice in wp-admin, one banner in the builder.
+        Woo4Etch_Sunset::init();
 
         if (is_admin()) {
             Woo4Etch_Admin::init();

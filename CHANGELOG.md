@@ -5,6 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 Releases are published as [GitHub Releases](https://github.com/tobiashaas/woo4etch/releases); regular plugin installs self-update from there. The same changelog ships inside the plugin in `plugin/woo4etch/readme.txt` — keep both in sync.
 
+## [Unreleased]
+
+> Woo4Etch is retired: Etch 1.9.0 ships its own WooCommerce integration. This release adds the tools to move over and changes nothing about how a shop renders. See [MIGRATION.md](MIGRATION.md). **Back up before you migrate.** Shops built with Woo4Etch vary too much for one migration path to cover every case.
+
+### Added
+
+- **Migration report** (Etch → Woo4Etch → Migration to Etch). It lists every page, post, product, component, template and template part (drafts included) that still uses a Woo4Etch shortcode, `data-w4e-*` marker, `{options.*}` key or flat product key, with the Etch replacement for each. It also lists the PHP snippets in the customization files Woo4Etch loads. Report only: it rewrites nothing.
+- **Sunset notice** in wp-admin (dashboard, plugins, Woo4Etch page; dismissible per version) and a **banner in the Etch builder** (dismissed per browser). Both show whether the installed Etch has its WooCommerce integration and whether it is on. They remind the user to check the Etch license (WooCommerce is not part of every Etch plan; Etch checks that itself, Woo4Etch does not) and to take a full backup, because the migration path cannot cover every way a shop was built. Turn the builder banner off with `add_filter('woo4etch/builder_sunset_banner', '__return_false')`.
+- `tests/php/test-migration.php` (scanner rules, notice messages) and `tests/integration/checks/12-etch-coexistence.php`. The latter runs the report against a real database and proves that Etch 1.9's `<woo:hook>` prints WooCommerce's add-to-cart form exactly once while Woo4Etch is active.
+
 ## [1.11.0] — 2026-10-02
 
 > ### Upgrading to 1.11.0 — security release, please update

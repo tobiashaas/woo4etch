@@ -74,3 +74,4 @@ or staging run to actually be exercised.
 > branch nothing changed — upstream moved. Assert the bridge's output (stable
 > across versions) and treat Woo-internal quirks as version-conditional; see
 > the `hidden`-flag handling in `09-checkout-address-locale.php`.
+| `12-etch-coexistence.php` | 4 | The 1.12 sunset. The migration report finds a probe page's shortcode, marker, `{options.*}` and product keys in the real database (probe page deleted in `finally`). With Etch ≥ 1.9 and its integration on, Etch's `<woo:hook>` prints WooCommerce's add-to-cart form exactly once while Woo4Etch disables the block-template compatibility layer, and `only="extensions"` leaves it out. Etch assertions skip without Etch. |

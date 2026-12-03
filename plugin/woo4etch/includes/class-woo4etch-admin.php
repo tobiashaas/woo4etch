@@ -51,6 +51,7 @@ final class Woo4Etch_Admin {
     private static function tabs() {
         return [
             'overview'   => __('Overview', 'woo4etch'),
+            'migration'  => __('Migration to Etch', 'woo4etch'),
             'layouts'    => __('Layouts', 'woo4etch'),
             'settings'   => __('Settings', 'woo4etch'),
             'shortcodes' => __('Shortcodes', 'woo4etch'),
@@ -787,6 +788,138 @@ final class Woo4Etch_Admin {
     }
 
     /**
+     * Migration tab: everything on this site that stops working once Woo4Etch
+     * is deactivated, and what replaces it in Etch's WooCommerce integration.
+     * Report only: nothing is rewritten (Merchant and Builder Freedom).
+     */
+    private static function render_migration_section() {
+        $status = Woo4Etch_Migration::etch_status();
+        $scan   = Woo4Etch_Migration::scan_site();
+        Woo4Etch_Sunset::remember($scan);
+
+        $rule_labels = [
+            'shortcode'        => __('Shortcode', 'woo4etch'),
+            'marker'           => __('Marker attribute', 'woo4etch'),
+            'option_key'       => __('Dynamic key', 'woo4etch'),
+            'product_key'      => __('Product key', 'woo4etch'),
+            'loop_product_key' => __('Loop product key', 'woo4etch'),
+        ];
+        $prefix = [
+            'shortcode'        => '[',
+            'marker'           => 'data-w4e-',
+            'option_key'       => 'options.',
+            'product_key'      => 'this.',
+            'loop_product_key' => 'item.',
+        ];
+        ?>
+        <p class="woo4etch-intro">
+            <?php esc_html_e('Woo4Etch is retired: Etch 1.9.0 and later ship their own WooCommerce integration. This report lists every page, template and component that still depends on Woo4Etch, with what replaces it in Etch. It changes nothing: rebuild each item in Etch, run the report again, and deactivate Woo4Etch once the list is empty.', 'woo4etch'); ?>
+            <a href="<?php echo esc_url(Woo4Etch_Sunset::GUIDE_URL); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Migration guide', 'woo4etch'); ?></a>
+        </p>
+
+        <div class="notice notice-warning inline" style="max-width:60em">
+            <p><strong><?php esc_html_e('Back up your site before you migrate.', 'woo4etch'); ?></strong>
+            <?php esc_html_e('There are countless ways to build a shop with Woo4Etch, and this report cannot cover every one of them. Expect the odd gap or error, and check each page after you rebuild it in Etch.', 'woo4etch'); ?></p>
+        </div>
+
+        <h2><?php esc_html_e('Etch on this site', 'woo4etch'); ?></h2>
+        <table class="widefat striped" style="max-width:60em">
+            <tbody>
+                <tr><th><?php esc_html_e('Etch version', 'woo4etch'); ?></th>
+                    <td><?php echo esc_html($status['etch_version'] !== '' ? $status['etch_version'] : __('not detected', 'woo4etch')); ?>
+                        <?php if (!Woo4Etch_Migration::etch_is_ready($status)) : ?>
+                            — <strong><?php printf(esc_html__('update to %s or later', 'woo4etch'), esc_html(Woo4Etch_Migration::ETCH_MIN_VERSION)); ?></strong>
+                        <?php endif; ?></td></tr>
+                <tr><th><?php esc_html_e('WooCommerce integration', 'woo4etch'); ?></th>
+                    <td><?php
+                        if ($status['enabled']) {
+                            esc_html_e('on', 'woo4etch');
+                        } elseif ($status['can_enable']) {
+                            esc_html_e('off — Etch → Settings → Experimental → WooCommerce Integration', 'woo4etch');
+                        } elseif ($status['has_integration']) {
+                            esc_html_e('cannot run: needs WordPress 6.5 and WooCommerce 9.0', 'woo4etch');
+                        } else {
+                            esc_html_e('not available in this Etch version', 'woo4etch');
+                        }
+                    ?></td></tr>
+            </tbody>
+        </table>
+
+        <?php foreach (Woo4Etch_Sunset::messages($status, Woo4Etch_Sunset::summary())['lines'] as $line) : ?>
+            <p style="max-width:60em"><?php echo esc_html($line); ?></p>
+        <?php endforeach; ?>
+
+        <h2><?php esc_html_e('Content that depends on Woo4Etch', 'woo4etch'); ?></h2>
+        <p class="description">
+            <?php printf(
+                /* translators: %d: number of posts read */
+                esc_html__('%d candidate post(s) read: pages, posts, products, components, templates and template parts, drafts included.', 'woo4etch'),
+                (int) $scan['scanned']
+            ); ?>
+            <?php if ($scan['truncated']) : ?>
+                <strong><?php printf(esc_html__('Only the first %d were read.', 'woo4etch'), (int) Woo4Etch_Migration::MAX_POSTS); ?></strong>
+            <?php endif; ?>
+        </p>
+
+        <?php if ($scan['posts'] === []) : ?>
+            <div class="notice notice-success inline"><p><?php esc_html_e('No content depends on Woo4Etch.', 'woo4etch'); ?></p></div>
+        <?php else : ?>
+            <?php foreach ($scan['posts'] as $post) : ?>
+                <h3 style="margin-top:1.6em">
+                    <?php echo esc_html($post['title']); ?>
+                    <span class="description" style="font-weight:400">(<?php echo esc_html($post['type'] . ', ' . $post['status'] . ', #' . $post['id']); ?>)</span>
+                    <?php if ($post['edit_url'] !== '') : ?>
+                        <a class="woo4etch-header-links" href="<?php echo esc_url($post['edit_url']); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Open', 'woo4etch'); ?></a>
+                    <?php endif; ?>
+                </h3>
+                <table class="widefat striped" style="max-width:80em">
+                    <thead><tr>
+                        <th style="width:9em"><?php esc_html_e('Kind', 'woo4etch'); ?></th>
+                        <th style="width:18em"><?php esc_html_e('Woo4Etch', 'woo4etch'); ?></th>
+                        <th style="width:4em"><?php esc_html_e('Count', 'woo4etch'); ?></th>
+                        <th><?php esc_html_e('In Etch', 'woo4etch'); ?></th>
+                    </tr></thead>
+                    <tbody>
+                    <?php foreach ($post['findings'] as $f) : ?>
+                        <tr>
+                            <td><?php echo esc_html($rule_labels[$f['rule']] ?? $f['rule']); ?>
+                                <?php if ($f['severity'] === Woo4Etch_Migration::REVIEW) : ?>
+                                    <br><span class="description"><?php esc_html_e('check', 'woo4etch'); ?></span>
+                                <?php endif; ?></td>
+                            <td><code><?php echo esc_html(($prefix[$f['rule']] ?? '') . $f['item'] . ($f['rule'] === 'shortcode' ? ']' : '')); ?></code></td>
+                            <td><?php echo (int) $f['count']; ?></td>
+                            <td><code style="white-space:normal"><?php echo esc_html($f['replacement']); ?></code></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            <?php endforeach; ?>
+        <?php endif; ?>
+
+        <h2><?php esc_html_e('PHP snippets that Woo4Etch loads', 'woo4etch'); ?></h2>
+        <?php if ($scan['files'] === []) : ?>
+            <p><?php esc_html_e('No snippets: the customization files are empty.', 'woo4etch'); ?></p>
+        <?php else : ?>
+            <p style="max-width:60em"><?php esc_html_e('Woo4Etch loads these files. Every snippet in them stops running when Woo4Etch is deactivated, whatever it hooks. Move them to a code snippets plugin, a must-use plugin or your theme first. Filters starting with woo4etch/ have no effect without Woo4Etch at all.', 'woo4etch'); ?></p>
+            <?php foreach ($scan['files'] as $label => $file) : ?>
+                <h3><code><?php echo esc_html($label); ?></code></h3>
+                <ul style="list-style:disc;margin-left:2em">
+                    <?php foreach ($file['hooks'] as $hook) : ?>
+                        <li><code><?php echo esc_html($hook); ?></code>
+                            <?php if (in_array($hook, $file['woo4etch_filters'], true)) : ?>
+                                — <?php esc_html_e('Woo4Etch filter, drop it', 'woo4etch'); ?>
+                            <?php endif; ?></li>
+                    <?php endforeach; ?>
+                    <?php if ($file['hooks'] === []) : ?>
+                        <li><?php esc_html_e('code without add_action/add_filter: review it by hand', 'woo4etch'); ?></li>
+                    <?php endif; ?>
+                </ul>
+            <?php endforeach; ?>
+        <?php endif; ?>
+        <?php
+    }
+
+    /**
      * Shortcode reference tab.
      */
     private static function render_shortcodes_section() {
@@ -958,6 +1091,9 @@ final class Woo4Etch_Admin {
 
             <?php
             switch ($tab) {
+                case 'migration':
+                    self::render_migration_section();
+                    break;
                 case 'layouts':
                     self::render_layouts_section();
                     break;

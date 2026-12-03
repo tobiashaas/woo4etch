@@ -16,7 +16,7 @@ Use **one** install path — do not duplicate the package:
 1. Copy the `plugin/woo4etch/` folder from this repo to one of the paths above.
 2. WooCommerce must be active.
 3. PHP snippets from the templates → edit **`includes/customizations.php`** inside that folder.
-4. Admin page: **Etch → Woo4Etch** (or **WooCommerce → Woo4Etch** without Etch) — tabs for Overview (shop status + WC templates), Layouts, Settings and the Shortcodes reference.
+4. Admin page: **Etch → Woo4Etch** (or **WooCommerce → Woo4Etch** without Etch) — tabs for Overview (shop status + WC templates), Migration to Etch (what still depends on Woo4Etch, and its Etch replacement — see [MIGRATION.md](../MIGRATION.md)), Layouts, Settings and the Shortcodes reference.
 
 ## WooCommerce theme support (automatic)
 
