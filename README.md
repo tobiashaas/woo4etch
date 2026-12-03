@@ -2,6 +2,9 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
+> [!IMPORTANT]
+> **This project is retired.** Etch 1.9.0 and later ship their own WooCommerce integration. Woo4Etch **1.12.0** is the final release. It keeps working, but it gets no further updates, and this repository will be archived. To move over, read **[MIGRATION.md](MIGRATION.md)**: back up first, and check that your Etch plan includes WooCommerce. You are welcome to fork the project under the MIT license.
+
 A documentation + template library **and** a companion plugin for building **WooCommerce** shops in **[Etch](https://etchwp.com/?aff=06de86e5)** — without relying on the WooCommerce blocks.
 
 **Open source:** free to use, modify, and share — including in commercial projects. See [LICENSE](LICENSE) and [CONTRIBUTING.md](CONTRIBUTING.md).

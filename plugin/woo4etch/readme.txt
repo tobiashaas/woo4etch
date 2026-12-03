@@ -4,7 +4,7 @@ Tags: woocommerce, etch, shortcodes, page-builder, layouts
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.11.0
+Stable tag: 1.12.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -154,6 +154,16 @@ WooCommerce must be installed and active.
 In the admin, open **Etch → Woo4Etch** (or **WooCommerce → Woo4Etch** when Etch is not active) — four tabs: Overview (shop status), Layouts, Settings, and the Shortcodes reference with copy buttons. WooCommerce's own template types are handled inside the builder: Etch's template hub gets a "WooCommerce" group that opens them, or creates them on click.
 
 == Changelog ==
+
+= 1.12.0 =
+
+FINAL RELEASE: Woo4Etch is retired. Etch 1.9.0 and later ship their own WooCommerce integration. This release changes nothing about how your shop renders; it adds the tools to move over. The repository will be archived: this version keeps working, but gets no further updates.
+
+BEFORE YOU MIGRATE: take a full backup, and check your Etch license. WooCommerce is not part of every Etch plan (Etch checks this itself). If yours does not include it, keep Woo4Etch active and everything keeps working as it does today. There are countless ways to build a shop with Woo4Etch, and one migration path cannot cover them all, so expect the odd gap and check each page after you rebuild it. Guide: MIGRATION.md in the repository.
+
+* New: Migration to Etch tab. It lists every page, product, component, template and template part (drafts included) that still uses a Woo4Etch shortcode, data-w4e-* marker, {options.*} key or flat product key, with its Etch replacement, plus the PHP snippets in the customization files Woo4Etch loads. Report only: it rewrites nothing.
+* New: a sunset notice in wp-admin (dismissible per version) and a banner in the Etch builder. Turn the banner off with add_filter('woo4etch/builder_sunset_banner', '__return_false').
+* Tested: Woo4Etch and Etch 1.9.1's WooCommerce integration run side by side, so you can migrate page by page.
 
 = 1.11.0 =
 
