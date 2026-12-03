@@ -91,6 +91,9 @@ jobs:
           {
             "core": null,
             "phpVersion": "8.3",
+            "config": {
+              "WP_MEMORY_LIMIT": "512M"
+            },
             "plugins": [
               "https://downloads.wordpress.org/plugin/woocommerce.zip"
             ],
